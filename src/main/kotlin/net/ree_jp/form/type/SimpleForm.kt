@@ -1,7 +1,6 @@
 package net.ree_jp.form.type
 
 import com.google.gson.Gson
-import com.google.gson.JsonSyntaxException
 import dev.waterdog.waterdogpe.player.ProxiedPlayer
 import net.ree_jp.form.FormStore
 import net.ree_jp.form.elements.SimpleFormElement
@@ -32,18 +31,30 @@ class SimpleForm(private val title: String, private val content: String, private
     }
 
     override fun handle(response: String?) {
-        if (response == null) {
+        // Missing / empty / blank body means the form was closed - never a button click.
+        if (response.isNullOrBlank()) {
+            closeFunc?.run()
             return
         }
 
-        try {
-            val buttonsID = Gson().fromJson(response, Int::class.java)
-            if (buttonsID != null) {
-                elements[buttonsID].call()
-            } else closeFunc?.run()
-        } catch (e: JsonSyntaxException) {
-            e.printStackTrace()
+        val buttonsID = try {
+            Gson().fromJson(response, Int::class.java)
+        } catch (e: Exception) {
+            null
         }
+
+        if (buttonsID == null) {
+            closeFunc?.run()
+            return
+        }
+
+        // Never let an out-of-range index take the proxy down: treat it as a close.
+        if (buttonsID < 0 || buttonsID >= elements.size) {
+            closeFunc?.run()
+            return
+        }
+
+        elements[buttonsID].call()
     }
 
     fun addElement(vararg button: SimpleFormElement) {
