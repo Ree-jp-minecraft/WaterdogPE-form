@@ -5,17 +5,34 @@ plugins {
 }
 
 group = "net.ree_jp"
-version = "1.0-SNAPSHOT"
+version = "2.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
+    maven {
+        name = "waterdogpeRepoReleases"
+        url = uri("https://repo.waterdog.dev/releases")
+    }
+    maven {
+        name = "waterdogpeRepoSnapshots"
+        url = uri("https://repo.waterdog.dev/snapshots")
+    }
+    maven {
+        name = "opencollabRepositoryMavenReleases"
+        url = uri("https://repo.opencollab.dev/maven-releases")
+    }
+    maven {
+        name = "opencollabRepositoryMavenSnapshots"
+        url = uri("https://repo.opencollab.dev/maven-snapshots")
+    }
     maven(
-        url = uri("https://repo.waterdog.dev/artifactory/main")
+        url = uri("https://jitpack.io")
     )
 }
 
 dependencies {
-    compileOnly("dev.waterdog.waterdogpe:waterdog:1.1.5")
+//    compileOnly("dev.waterdog.waterdogpe:waterdog:1.2.*")
+    compileOnly("dev.waterdog.waterdogpe:waterdog:2.0.4-SNAPSHOT")
     implementation(kotlin("stdlib"))
 }
 
